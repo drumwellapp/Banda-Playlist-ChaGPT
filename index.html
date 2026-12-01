@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101522">
+<title>Banda Playlist</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1220;--panel:#171f31;--panel2:#202b40;--line:#2d3a52;--text:#f4f7fc;--muted:#9ba9bf;--accent:#69d6b2;--danger:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 500px at 80% -10%,#263b55 0%,transparent 60%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:900px;margin:auto;padding:20px 16px 36px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:clamp(20px,4vw,27px);letter-spacing:-.5px}
+.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#7ce4c0,#3c9caa);display:grid;place-items:center;color:#0c1a25;font-size:23px;box-shadow:0 8px 24px #0005}
+button,input{font:inherit}button{border:0;border-radius:12px;padding:11px 15px;font-weight:700;cursor:pointer}
+.primary{background:var(--accent);color:#10251f}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.danger{background:#47252d;color:#ffd9dc;border:1px solid #70404a}
+#createBtn{white-space:nowrap}.card{background:linear-gradient(180deg,#192338,#141c2c);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:15px;box-shadow:0 14px 35px #0002}
+h1,h2,h3,p{margin-top:0}h1{font-size:25px;margin-bottom:6px}h2{font-size:17px;margin-bottom:12px}.muted{color:var(--muted)}.hidden{display:none!important}
+.row{display:flex;align-items:center;gap:9px}.between{justify-content:space-between}.grow{flex:1;min-width:0}
+input{width:100%;background:#0e1625;border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--text);outline:none}input:focus{border-color:var(--accent)}
+.formrow{display:flex;gap:8px}.formrow input{min-width:0}.songlist{display:grid;gap:7px}.song{display:flex;align-items:center;gap:11px;background:#111a2a;border:1px solid #27344b;border-radius:12px;padding:10px 11px;min-height:48px}
+.num{color:var(--accent);font-weight:800;font-variant-numeric:tabular-nums;min-width:26px}.songname{flex:1;overflow-wrap:anywhere}.handle{color:#aebbd0;font-size:20px;letter-spacing:-4px;padding:5px 8px;cursor:grab;touch-action:none;user-select:none}.handle:active{cursor:grabbing}.remove{background:transparent;color:#aab6c8;padding:5px 8px;font-size:18px}
+.chatbox{height:165px;overflow:auto;background:#0e1625;border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;margin-bottom:9px}
+.msg{max-width:88%;background:#202c41;border-radius:11px;padding:8px 10px;align-self:flex-start;overflow-wrap:anywhere}.msg b{display:block;color:var(--accent);font-size:12px;margin-bottom:2px}.msg.mine{align-self:flex-end;background:#1d3b3a}
+.small{font-size:12px}.pill{font-size:12px;border:1px solid var(--line);padding:5px 9px;border-radius:999px;color:var(--muted)}
+.center{text-align:center;padding:38px 10px}.center .logo{margin:0 auto 13px;width:58px;height:58px;font-size:30px}
+#notice{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#26354a;border:1px solid #52627a;border-radius:12px;padding:10px 14px;max-width:90vw;display:none;z-index:10}
+a{color:var(--accent)}.footer{text-align:center;color:#75849c;font-size:11px;margin-top:18px}
+@media(max-width:520px){.wrap{padding:14px 11px 28px}.card{padding:13px}header{margin-bottom:16px}#createBtn{padding:10px 12px;font-size:13px}.chatbox{height:145px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><div class="logo">♫</div><span>Banda Playlist</span></div>
+  <button id="createBtn" class="primary">＋ Create Playlist</button>
+</header>
+
+<section id="home" class="card center">
+  <div class="logo">♫</div>
+  <h1>Ready for your next gig?</h1>
+  <p class="muted">Create a live setlist and share it with your bandmates.</p>
+  <p class="small muted">No Google sign-in. Bandmates join with a nickname.</p>
+</section>
+
+<section id="joinCard" class="card hidden">
+  <h2>Join Band Session</h2>
+  <p class="muted small" id="joinTitle">Enter your nickname to join.</p>
+  <div class="formrow"><input id="nickname" maxlength="24" placeholder="Your nickname (e.g. Guitar)"><button id="joinBtn" class="primary">Join</button></div>
+</section>
+
+<section id="session" class="hidden">
+  <div class="card">
+    <div class="row between">
+      <div class="grow"><div class="small muted">LIVE SETLIST</div><h1 id="playlistTitle">Band Setlist</h1><div class="small muted" id="sessionInfo">Shared session</div></div>
+      <span class="pill" id="rolePill">VIEW ONLY</span>
+    </div>
+    <div class="row between" style="margin:14px 0 10px">
+      <h2 style="margin:0">Songs</h2><button id="shareBtn" class="secondary">↗ Share</button>
+    </div>
+    <div id="addSongRow" class="formrow hidden" style="margin-bottom:10px"><input id="songInput" maxlength="100" placeholder="Add song title"><button id="addSongBtn" class="primary">Add</button></div>
+    <div id="songList" class="songlist"></div>
+    <p class="small muted" id="emptySongs" style="margin:12px 2px 0">No songs yet. Add your first song.</p>
+    <div id="ownerActions" class="row between hidden" style="margin-top:15px"><span class="small muted">Only you can edit this playlist.</span><button id="endBtn" class="danger">End Session</button></div>
+  </div>
+  <div class="card">
+    <div class="row between"><h2>♫ Band Group Chat</h2><span class="pill">LIVE</span></div>
+    <div id="chatMessages" class="chatbox"><div class="muted small">Say hello to your bandmates!</div></div>
+    <div class="formrow"><input id="chatInput" maxlength="500" placeholder="Type a message..."><button id="sendBtn" class="primary">Send</button></div>
+  </div>
+</section>
+<div class="footer">Banda Playlist • Simple setlists for musicians</div>
+</div>
+<div id="notice"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, doc, setDoc, getDoc, updateDoc, addDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+// Paste your Firebase web app config here (see README-SETUP.md).
+const firebaseConfig = {
+apiKey: "AIzaSyA8jeOaUWfC-P9QM3pohmAwIaDkPLh0n8M",
+authDomain: "banda-playlist.firebaseapp.com",
+projectId: "banda-playlist",
+storageBucket: "banda-playlist.firebasestorage.app",
+messagingSenderId: "669608934464",
+appId: "1:669608934464:web:a8295f4beef519f6dd33a5",
+measurementId: "G-G4B03TJZVJ"
+};
+
+
+
+const $ = id => document.getElementById(id);
+const notice = message => { const n=$("notice"); n.textContent=message; n.style.display="block"; setTimeout(()=>n.style.display="none",2800); };
+let app, auth, db, uid=null, currentId=null, currentData=null, isOwner=false, unsubSession=null, unsubSongs=null, unsubChat=null, nicknameNow="", dragIndex=null, holdTimer=null, holdReady=false;
+
+const configReady = !firebaseConfig.apiKey.startsWith("PASTE_") && !firebaseConfig.projectId.startsWith("PASTE_");
+if (!configReady) {
+  $("home").innerHTML = '<div class="logo">♫</div><h1>Almost ready!</h1><p class="muted">Connect your Firebase project first. Follow the short setup guide included in this ZIP.</p>';
+  $("createBtn").disabled = true; $("createBtn").textContent = "Setup Required";
+} else {
+  app=initializeApp(firebaseConfig); auth=getAuth(app); db=getFirestore(app);
+  signInAnonymously(auth).catch(e=>notice("Connection error: "+e.message));
+  onAuthStateChanged(auth,user=>{ if(user){uid=user.uid; bootFromLink();} });
+}
+
+function bootFromLink(){
+  const id=new URLSearchParams(location.search).get("s");
+  if(id){currentId=id;$("home").classList.add("hidden");$("joinCard").classList.remove("hidden");}
+}
+$("createBtn").onclick=async()=>{
+ if(!uid)return notice("Connecting. Please try again.");
+ const title=prompt("Playlist name","Band Setlist"); if(title===null)return;
+ try{
+  const ref=doc(collection(db,"sessions"));
+  await setDoc(ref,{title:title.trim()||"Band Setlist",ownerUid:uid,status:"active",createdAt:serverTimestamp(),endedAt:null,deleteAfter:null});
+  currentId=ref.id; isOwner=true; nicknameNow="Owner";
+  await setDoc(doc(db,"sessions",currentId,"members",uid),{nickname:"Owner",joinedAt:serverTimestamp()});
+  history.replaceState({}, "", location.pathname+"?s="+currentId);
+  $("home").classList.add("hidden"); $("joinCard").classList.add("hidden"); openSession();
+ }catch(e){notice("Could not create playlist: "+e.message);}
+};
+$("joinBtn").onclick=async()=>{
+ const nick=$("nickname").value.trim(); if(!nick)return notice("Please enter a nickname.");
+ if(!uid||!currentId)return;
+ try{
+  const ref=doc(db,"sessions",currentId), snap=await getDoc(ref);
+  if(!snap.exists()||snap.data().status!=="active")return notice("This session has ended.");
+  currentData=snap.data(); isOwner=currentData.ownerUid===uid; nicknameNow=nick;
+  await setDoc(doc(db,"sessions",currentId,"members",uid),{nickname:nick,joinedAt:serverTimestamp()});
+  $("joinCard").classList.add("hidden");openSession();
+ }catch(e){notice("Could not join: "+e.message);}
+};
+function openSession(){
+ $("session").classList.remove("hidden"); $("playlistTitle").textContent=currentData?.title||"Band Setlist";
+ $("rolePill").textContent=isOwner?"OWNER":"VIEW ONLY";
+ $("addSongRow").classList.toggle("hidden",!isOwner);$("ownerActions").classList.toggle("hidden",!isOwner);
+ $("sessionInfo").textContent="Share this link with your bandmates";
+ if(unsubSession)unsubSession(); if(unsubSongs)unsubSongs(); if(unsubChat)unsubChat();
+ const sref=doc(db,"sessions",currentId);
+ unsubSession=onSnapshot(sref,s=>{if(!s.exists()){notice("This session has been deleted.");location.href=location.pathname;return;}currentData=s.data();$("playlistTitle").textContent=currentData.title||"Band Setlist";if(currentData.status!=="active"){$("endBtn").disabled=true;$("endBtn").textContent="Session Ended";}});
+ unsubSongs=onSnapshot(query(collection(db,"sessions",currentId,"songs"),orderBy("position")),snap=>renderSongs(snap.docs.map(d=>({id:d.id,...d.data()}))));
+ unsubChat=onSnapshot(query(collection(db,"sessions",currentId,"messages"),orderBy("createdAt")),snap=>renderChat(snap.docs.map(d=>d.data())));
+}
+function renderSongs(songs){
+ $("songList").innerHTML=""; $("emptySongs").classList.toggle("hidden",songs.length>0);
+ songs.forEach((song,i)=>{
+  const row=document.createElement("div");row.className="song";row.dataset.id=song.id;
+  const num=document.createElement("span");num.className="num";num.textContent=String(i+1).padStart(2,"0");
+  const name=document.createElement("span");name.className="songname";name.textContent=song.title;
+  row.append(num,name);
+  if(isOwner){
+   const handle=document.createElement("span");handle.className="handle";handle.textContent="⠿";handle.title="Hold 2 seconds, then drag";
+   handle.addEventListener("pointerdown",()=>{holdReady=false;holdTimer=setTimeout(()=>{holdReady=true;handle.style.color="var(--accent)";},2000);});
+   ["pointerup","pointerleave","pointercancel"].forEach(ev=>handle.addEventListener(ev,()=>clearTimeout(holdTimer)));
+   row.draggable=true;
+   row.addEventListener("dragstart",e=>{if(!holdReady){e.preventDefault();return;}dragIndex=i;e.dataTransfer.setData("text/plain",song.id);});
+   row.addEventListener("dragover",e=>e.preventDefault());
+   row.addEventListener("drop",async e=>{e.preventDefault();const from=dragIndex,to=i;if(from===null||from===to)return;const all=songs.slice();const [moved]=all.splice(from,1);all.splice(to,0,moved);await reorder(all);dragIndex=null;});
+   const del=document.createElement("button");del.className="remove";del.textContent="×";del.title="Remove song";del.onclick=async()=>{if(confirm("Remove this song?")){const {deleteDoc}=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");await deleteDoc(doc(db,"sessions",currentId,"songs",song.id));await normalizePositions();}};
+   row.append(handle,del);
+  }
+  $("songList").append(row);
+ });
+}
+async function reorder(songs){for(let i=0;i<songs.length;i++)await updateDoc(doc(db,"sessions",currentId,"songs",songs[i].id),{position:i});}
+async function normalizePositions(){const {getDocs}=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");const snap=await getDocs(query(collection(db,"sessions",currentId,"songs"),orderBy("position")));await reorder(snap.docs.map(d=>({id:d.id})));}
+$("addSongBtn").onclick=async()=>{const title=$("songInput").value.trim();if(!title)return;const {getDocs}=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");const snap=await getDocs(collection(db,"sessions",currentId,"songs"));await addDoc(collection(db,"sessions",currentId,"songs"),{title,position:snap.size,addedAt:serverTimestamp()});$("songInput").value="";};
+$("songInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("addSongBtn").click();});
+function renderChat(messages){
+ const box=$("chatMessages");box.innerHTML="";
+ messages.slice(-100).forEach(m=>{const el=document.createElement("div");el.className="msg"+(m.uid===uid?" mine":"");const b=document.createElement("b");b.textContent=m.nickname||"Bandmate";const t=document.createElement("span");t.textContent=m.text||"";el.append(b,t);box.append(el);});
+ box.scrollTop=box.scrollHeight;
+}
+$("sendBtn").onclick=async()=>{const text=$("chatInput").value.trim();if(!text)return;await addDoc(collection(db,"sessions",currentId,"messages"),{uid,nickname:nicknameNow,text,createdAt:serverTimestamp()});$("chatInput").value="";};
+$("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("sendBtn").click();});
+$("shareBtn").onclick=async()=>{const url=location.href;try{await navigator.clipboard.writeText(url);notice("Session link copied!");}catch{prompt("Copy this session link",url);}};
+$("endBtn").onclick=async()=>{if(!confirm("End this session? Playlist and chat will be deleted after 2 hours."))return;await updateDoc(doc(db,"sessions",currentId),{status:"ended",endedAt:serverTimestamp(),deleteAfter:new Date(Date.now()+2*60*60*1000)});notice("Session ended. It will be cleaned up after 2 hours.");};
+</script>
+</body></html>
