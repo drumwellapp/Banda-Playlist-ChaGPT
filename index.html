@@ -76,7 +76,7 @@ a{color:var(--accent)}.footer{text-align:center;color:#75849c;font-size:11px;mar
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, doc, setDoc, getDoc, updateDoc, addDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, doc, setDoc, getDoc, updateDoc, addDoc, onSnapshot, query, orderBy, serverTimestamp, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 // Paste your Firebase web app config here (see README-SETUP.md).
 const firebaseConfig = {
@@ -103,9 +103,40 @@ if (!configReady) {
   onAuthStateChanged(auth,user=>{ if(user){uid=user.uid; bootFromLink();} });
 }
 
-function bootFromLink(){
+async function bootFromLink(){
   const id=new URLSearchParams(location.search).get("s");
-  if(id){currentId=id;$("home").classList.add("hidden");$("joinCard").classList.remove("hidden");}
+  if(!id)return;
+  currentId=id;
+  $("home").classList.add("hidden");
+  $("joinCard").classList.remove("hidden");
+  try {
+    const sref=doc(db,"sessions",id);
+    const snap=await getDoc(sref);
+    if(!snap.exists())return;
+    const data=snap.data();
+    const expiry=data.deleteAfter?.toMillis ? data.deleteAfter.toMillis() : (data.deleteAfter ? new Date(data.deleteAfter).getTime() : 0);
+    if(data.status==="ended" && expiry && Date.now()>=expiry) {
+      await cleanupExpiredSession(id);
+      notice("This session has expired and was cleaned up.");
+      setTimeout(()=>location.href=location.pathname,1200);
+    }
+  } catch(e) {
+    console.warn("Expired-session cleanup check failed:",e);
+  }
+}
+
+async function cleanupExpiredSession(sessionId) {
+  const sref=doc(db,"sessions",sessionId);
+  const snap=await getDoc(sref);
+  if(!snap.exists())return;
+  const data=snap.data();
+  const expiry=data.deleteAfter?.toMillis ? data.deleteAfter.toMillis() : (data.deleteAfter ? new Date(data.deleteAfter).getTime() : 0);
+  if(data.status!=="ended" || !expiry || Date.now()<expiry)return;
+  for (const sub of ["songs","messages","members"]) {
+    const items=await getDocs(collection(db,"sessions",sessionId,sub));
+    for (const item of items.docs) await deleteDoc(item.ref);
+  }
+  await deleteDoc(sref);
 }
 $("createBtn").onclick=async()=>{
  if(!uid)return notice("Connecting. Please try again.");
