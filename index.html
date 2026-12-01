@@ -73,7 +73,12 @@ a{color:var(--accent)}.footer{text-align:center;color:#75849c;font-size:11px;mar
 </div>
 <div id="notice"></div>
 
-<script 
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, doc, setDoc, getDoc, updateDoc, addDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+// Paste your Firebase web app config here (see README-SETUP.md).
 const firebaseConfig = {
   apiKey: "AIzaSyA8jeOaUWfC-P9QM3pohmAwIaDkPLh0n8M",
   authDomain: "banda-playlist.firebaseapp.com",
@@ -83,18 +88,6 @@ const firebaseConfig = {
   appId: "1:669608934464:web:a8295f4beef519f6dd33a5",
   measurementId: "G-G4B03TJZVJ"
 };
-
-const firebaseConfig = {
-apiKey: "AIzaSyA8jeOaUWfC-P9QM3pohmAwIaDkPLh0n8M",
-authDomain: "banda-playlist.firebaseapp.com",
-projectId: "banda-playlist",
-storageBucket: "banda-playlist.firebasestorage.app",
-messagingSenderId: "669608934464",
-appId: "1:669608934464:web:a8295f4beef519f6dd33a5",
-measurementId: "G-G4B03TJZVJ"
-};
-
-
 
 const $ = id => document.getElementById(id);
 const notice = message => { const n=$("notice"); n.textContent=message; n.style.display="block"; setTimeout(()=>n.style.display="none",2800); };
