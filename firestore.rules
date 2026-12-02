@@ -2,29 +2,23 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-
     function signedIn() {
       return request.auth != null;
     }
-
     function sessionPath(sessionId) {
       return /databases/$(database)/documents/sessions/$(sessionId);
     }
-
     function isOwner(sessionId) {
       return signedIn()
         && get(sessionPath(sessionId)).data.ownerUid == request.auth.uid;
     }
-
     function isMember(sessionId) {
       return signedIn()
         && exists(/databases/$(database)/documents/sessions/$(sessionId)/members/$(request.auth.uid));
     }
-
     function canAccess(sessionId) {
       return isOwner(sessionId) || isMember(sessionId);
     }
-
     function cleanupExpired(sessionId) {
       return signedIn()
         && get(sessionPath(sessionId)).data.status == "ended"
@@ -35,14 +29,11 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.status == "active";
-
       allow get: if signedIn();
       allow list: if false;
-
       allow update: if isOwner(sessionId)
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['status', 'endedAt', 'deleteAfter']);
-
       allow delete: if cleanupExpired(sessionId);
 
       match /members/{memberId} {
@@ -53,10 +44,15 @@ service cloud.firestore {
 
       match /songs/{songId} {
         allow read: if canAccess(sessionId);
-        allow create: if isOwner(sessionId) || (isMember(sessionId)
-          && request.resource.data.title is string
-          && request.resource.data.title.matches("^\\*.+")
-          && request.resource.data.position is number);
+        // Owner songs are permanent. Member songs require a server timestamp.
+        allow create: if isOwner(sessionId)
+          || (isMember(sessionId)
+            && request.resource.data.title is string
+            && request.resource.data.title.matches("^\\*.+")
+            && request.resource.data.position is number
+            && request.resource.data.isTemporary == true
+            && request.resource.data.addedBy == request.auth.uid
+            && request.resource.data.createdAt == request.time);
         allow update: if isOwner(sessionId);
         allow delete: if isOwner(sessionId) || cleanupExpired(sessionId);
       }
