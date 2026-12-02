@@ -53,7 +53,7 @@ service cloud.firestore {
 
       match /songs/{songId} {
         allow read: if canAccess(sessionId);
-        allow create, update: if isOwner(sessionId);
+        allow create: if isOwner(sessionId) || (isMember(sessionId)\n          && request.resource.data.title is string\n          && request.resource.data.title.matches("^\\\\*.+")\n          && request.resource.data.position is number);\n        allow update: if isOwner(sessionId);
         allow delete: if isOwner(sessionId) || cleanupExpired(sessionId);
       }
 
