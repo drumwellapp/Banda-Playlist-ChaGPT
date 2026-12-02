@@ -195,7 +195,7 @@ function renderSongs(songs){
 }
 async function reorder(songs){for(let i=0;i<songs.length;i++)await updateDoc(doc(db,"sessions",currentId,"songs",songs[i].id),{position:i});}
 async function normalizePositions(){const {getDocs}=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");const snap=await getDocs(query(collection(db,"sessions",currentId,"songs"),orderBy("position")));await reorder(snap.docs.map(d=>({id:d.id})));}
-$("addSongBtn").onclick=async()=>{const rawTitle=$("songInput").value.trim();if(!rawTitle)return;const title=isOwner?rawTitle:"*"+rawTitle.replace(/^\*+\s*/,"");if(title==="*")return notice("Please enter a song title.");const {getDocs}=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");const snap=await getDocs(collection(db,"sessions",currentId,"songs"));await addDoc(collection(db,"sessions",currentId,"songs"),{title,position:snap.size,addedAt:serverTimestamp(),addedBy:uid});$("songInput").value="";};
+$("addSongBtn").onclick=async()=>{const rawTitle=$("songInput").value.trim();if(!rawTitle)return;const title=isOwner?rawTitle:"*"+rawTitle.replace(/^\*+\s*/,"");if(title==="*")return notice("Please enter a song title.");const {getDocs}=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");const snap=await getDocs(collection(db,"sessions",currentId,"songs"));await addDoc(collection(db,"sessions",currentId,"songs"),{title,position:snap.size,addedAt:serverTimestamp(),createdAt:serverTimestamp(),isTemporary:!isOwner,addedBy:uid});$("songInput").value="";};
 $("songInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("addSongBtn").click();});
 function renderChat(messages){
  const box=$("chatMessages");box.innerHTML="";
