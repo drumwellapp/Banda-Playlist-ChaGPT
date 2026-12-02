@@ -55,7 +55,7 @@ service cloud.firestore {
         allow read: if canAccess(sessionId);
         allow create: if isOwner(sessionId) || (isMember(sessionId)
           && request.resource.data.title is string
-          && request.resource.data.title.matches("^\\\\*.+")
+          && request.resource.data.title.matches("^\\*.+")
           && request.resource.data.position is number);
         allow update: if isOwner(sessionId);
         allow delete: if isOwner(sessionId) || cleanupExpired(sessionId);
