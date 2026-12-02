@@ -4,7 +4,8 @@ A small Firebase-backed shared setlist app. No Google sign-in screen: the app si
 
 ## Included
 - Music-note branding; Create Playlist button at the top right
-- Owner creates a session and can add/remove songs
+- Owner creates a session and can add/remove permanent songs
+- Bandmates can add temporary songs marked with `*`; each expires two hours after being added
 - Bandmates join from a share link with a nickname
 - View-only setlist for bandmates
 - Live song list and group chat
@@ -32,6 +33,7 @@ The 2-hour cleanup is performed by a scheduled Cloud Function that checks every 
 
 ## How it works
 - The creator's anonymous Firebase UID becomes the owner.
+- Owner-added songs are permanent. Member-added songs are marked temporary and are deleted after two hours using a server timestamp.
 - Every bandmate gets an anonymous UID automatically and enters a nickname when opening the session link.
 - Only the owner can add/remove/reorder songs or end the session.
 - Members can read the setlist and post chat messages.
