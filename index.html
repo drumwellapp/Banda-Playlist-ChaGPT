@@ -58,7 +58,7 @@ a{color:var(--accent)}.footer{text-align:center;color:#75849c;font-size:11px;mar
     <div class="row between" style="margin:14px 0 10px">
       <h2 style="margin:0">Songs</h2><button id="shareBtn" class="secondary">↗ Share</button>
     </div>
-    <div id="addSongRow" class="formrow hidden" style="margin-bottom:10px"><input id="songInput" maxlength="100" placeholder="Add song title"><button id="addSongBtn" class="primary">Add</button></div>
+    <div id="addSongRow" class="formrow" style="margin-bottom:10px"><input id="songInput" maxlength="100" placeholder="Add song title"><button id="addSongBtn" class="primary">Add</button></div>
     <div id="songList" class="songlist"></div>
     <p class="small muted" id="emptySongs" style="margin:12px 2px 0">No songs yet. Add your first song.</p>
     <div id="ownerActions" class="row between hidden" style="margin-top:15px"><span class="small muted">Only you can edit this playlist.</span><button id="endBtn" class="danger">End Session</button></div>
@@ -164,7 +164,7 @@ $("joinBtn").onclick=async()=>{
 function openSession(){
  $("session").classList.remove("hidden"); $("playlistTitle").textContent=currentData?.title||"Band Setlist";
  $("rolePill").textContent=isOwner?"OWNER":"VIEW ONLY";
- $("addSongRow").classList.toggle("hidden",!isOwner);$("ownerActions").classList.toggle("hidden",!isOwner);
+ $("addSongRow").classList.remove("hidden");$("ownerActions").classList.toggle("hidden",!isOwner);
  $("sessionInfo").textContent="Share this link with your bandmates";
  if(unsubSession)unsubSession(); if(unsubSongs)unsubSongs(); if(unsubChat)unsubChat();
  const sref=doc(db,"sessions",currentId);
@@ -195,7 +195,7 @@ function renderSongs(songs){
 }
 async function reorder(songs){for(let i=0;i<songs.length;i++)await updateDoc(doc(db,"sessions",currentId,"songs",songs[i].id),{position:i});}
 async function normalizePositions(){const {getDocs}=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");const snap=await getDocs(query(collection(db,"sessions",currentId,"songs"),orderBy("position")));await reorder(snap.docs.map(d=>({id:d.id})));}
-$("addSongBtn").onclick=async()=>{const title=$("songInput").value.trim();if(!title)return;const {getDocs}=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");const snap=await getDocs(collection(db,"sessions",currentId,"songs"));await addDoc(collection(db,"sessions",currentId,"songs"),{title,position:snap.size,addedAt:serverTimestamp()});$("songInput").value="";};
+$("addSongBtn").onclick=async()=>{const rawTitle=$("songInput").value.trim();if(!rawTitle)return;const title=isOwner?rawTitle:"*"+rawTitle.replace(/^\*+\s*/,"");if(title==="*")return notice("Please enter a song title.");const {getDocs}=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");const snap=await getDocs(collection(db,"sessions",currentId,"songs"));await addDoc(collection(db,"sessions",currentId,"songs"),{title,position:snap.size,addedAt:serverTimestamp(),addedBy:uid});$("songInput").value="";};
 $("songInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("addSongBtn").click();});
 function renderChat(messages){
  const box=$("chatMessages");box.innerHTML="";
